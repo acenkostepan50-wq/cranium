@@ -3849,7 +3849,7 @@ let l=new ve(o,faceMaterial||Ql);l.userData.faceMaterial=faceMaterial;l.visible=
  const frame=me.createImageData(width,height),depth=new Float32Array(width*height);
  depth.fill(Infinity);qe.updateMatrixWorld();
  const light=qe.position.clone().sub(wn.target).normalize(),point=new L;
- for(const mesh of Zi.values()){
+ for(const mesh of [...Zi.values()].sort((a,b)=>Number(a.material===ar)-Number(b.material===ar))){
   if(!mesh.visible)continue;
   const geometry=mesh.geometry,positions=geometry.attributes.position.array,indices=geometry.index.array;
   const projected=new Float32Array(positions.length);
@@ -3873,8 +3873,9 @@ let l=new ve(o,faceMaterial||Ql);l.userData.faceMaterial=faceMaterial;l.visible=
     const u=(dx*(cy-ay)-dy*(cx-ax))/determinant,v=((bx-ax)*dy-(by-ay)*dx)/determinant;
     if(u<0||v<0||u+v>1)continue;
     const z=projected[ia+2]+u*(projected[ib+2]-projected[ia+2])+v*(projected[ic+2]-projected[ia+2])-(green?.00003:0),pixel=y*width+x;
-    if(z>=depth[pixel])continue;
-    depth[pixel]=z;const out=pixel*4;
+    const renderDepth=mesh.material===ar?-2+z*.00001:z;
+    if(renderDepth>=depth[pixel])continue;
+    depth[pixel]=renderDepth;const out=pixel*4;
     frame.data[out]=red;frame.data[out+1]=grn;frame.data[out+2]=blue;frame.data[out+3]=255;
    }
   }
